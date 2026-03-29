@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RISE AI Archive Hub</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      background: #050505;
+      color: white;
+      font-family: sans-serif;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 300px 1fr 250px;
+      height: 100vh;
+    }
+
+    .sidebar {
+      background: #111;
+      padding: 20px;
+      border-right: 1px solid #bc13fe;
+    }
+
+    .main {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+
+    .history-bar {
+      background: #111;
+      padding: 15px;
+      border-left: 1px solid #333;
+      overflow-y: auto;
+    }
+
+    .img-box {
+      border: 2px solid #00f2ff;
+      max-width: 90%;
+      border-radius: 8px;
+    }
+
+    .thumb {
+      width: 100%;
+      border-radius: 5px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: 0.2s;
+    }
+
+    .thumb:hover {
+      border-color: #bc13fe;
+      transform: scale(1.05);
+    }
+
+    .btn {
+      background: #bc13fe;
+      color: white;
+      padding: 12px;
+      width: 100%;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+    function App() {
+      const [currentImg, setCurrentImg] = useState(null);
+      const [history, setHistory] = useState([]);
+      const [loading, setLoading] = useState(false);
+
+      const uploadAndDetect = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        setLoading(true);
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+          const response = await fetch("http://localhost:8000/detect", { method: "POST", body: formData });
+          const data = await response.json();
+
+          // Add new result to the TOP of the history list
+          const newResult = { src: data.image, count: data.count, time: new Date().toLocaleTimeString() };
+          setCurrentImg(newResult.src);
+          setHistory([newResult, ...history]);
+        } catch (err) { alert("Make sure main.py is running!"); }
+        setLoading(false);
+      };
+
+      return (
+        <div className="container">
+          <div className="sidebar">
+            <h2 style={{ color: '#bc13fe' }}>RISE SYSTEM</h2>
+            <input type="file" id="u" hidden onChange={uploadAndDetect} />
+            <button className="btn" onClick={() => document.getElementById('u').click()}>
+              {loading ? "AI PROCESSING..." : "UPLOAD NEW IMAGE"}
+            </button>
+            <p style={{ fontSize: '12px', marginTop: '20px', color: '#666' }}>Your AI engine (main.py) must be active.</p>
+          </div>
+
+          <div className="main">
+            {currentImg ? <img src={currentImg} className="img-box" /> : "Awaiting Data..."}
+          </div>
+
+          <div className="history-bar">
+            <h4 style={{ margin: '0 0 15px 0', fontSize: '14px' }}>PREVIOUS ANALYSES</h4>
+            {history.map((item, i) => (
+              <div key={i} style={{ marginBottom: '15px' }}>
+                <img src={item.src} className="thumb" onClick={() => setCurrentImg(item.src)} />
+                <small style={{ display: 'block', textAlign: 'center', color: '#00f2ff' }}>
+                  {item.count} Objects | {item.time}
+                </small>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+
+</html>

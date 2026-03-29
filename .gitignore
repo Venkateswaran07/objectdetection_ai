@@ -1,0 +1,12 @@
+# Ignore YOLOv8 model weights
+*.pt
+*.pth
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Venv
+.venv/
+env/
+venv/
