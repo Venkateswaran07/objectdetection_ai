@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RISE AI Archive Hub</title>
+  <title>RISE Unified AI Hub</title>
   <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -16,42 +16,49 @@
       font-family: sans-serif;
     }
 
-    .container {
+    .app-grid {
       display: grid;
-      grid-template-columns: 300px 1fr 250px;
+      grid-template-columns: 320px 1fr 250px;
       height: 100vh;
     }
 
     .sidebar {
       background: #111;
-      padding: 20px;
+      padding: 25px;
       border-right: 1px solid #bc13fe;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
 
-    .main {
+    .display-area {
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: #000;
+      background: radial-gradient(#1a1a1a, #050505);
+      padding: 20px;
     }
 
-    .history-bar {
-      background: #111;
+    .history-panel {
+      background: #0a0a0a;
       padding: 15px;
       border-left: 1px solid #333;
       overflow-y: auto;
     }
 
-    .img-box {
+    .screen {
       border: 2px solid #00f2ff;
-      max-width: 90%;
-      border-radius: 8px;
+      max-width: 95%;
+      max-height: 75vh;
+      border-radius: 10px;
+      box-shadow: 0 0 30px rgba(0, 242, 255, 0.1);
     }
 
     .thumb {
       width: 100%;
       border-radius: 5px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       cursor: pointer;
       border: 2px solid transparent;
       transition: 0.2s;
@@ -59,18 +66,26 @@
 
     .thumb:hover {
       border-color: #bc13fe;
-      transform: scale(1.05);
+      transform: scale(1.03);
     }
 
     .btn {
+      padding: 15px;
+      border-radius: 8px;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .btn-live {
+      background: #ff0055;
+      color: white;
+    }
+
+    .btn-upload {
       background: #bc13fe;
       color: white;
-      padding: 12px;
-      width: 100%;
-      border: none;
-      cursor: pointer;
-      font-weight: bold;
-      border-radius: 5px;
     }
   </style>
 </head>
@@ -80,52 +95,64 @@
   <script type="text/babel">
     const { useState } = React;
     function App() {
+      const [view, setView] = useState("idle");
       const [currentImg, setCurrentImg] = useState(null);
       const [history, setHistory] = useState([]);
-      const [loading, setLoading] = useState(false);
+      const [count, setCount] = useState(0);
 
-      const uploadAndDetect = async (e) => {
+      const handleUpload = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
-        setLoading(true);
-        const formData = new FormData();
-        formData.append("file", file);
+        setView("processing");
+
+        const fd = new FormData();
+        fd.append("file", file);
 
         try {
-          const response = await fetch("http://localhost:8000/detect", { method: "POST", body: formData });
-          const data = await response.json();
+          const res = await fetch("http://localhost:8000/detect", { method: "POST", body: fd });
+          const data = await res.json();
 
-          // Add new result to the TOP of the history list
-          const newResult = { src: data.image, count: data.count, time: new Date().toLocaleTimeString() };
-          setCurrentImg(newResult.src);
-          setHistory([newResult, ...history]);
-        } catch (err) { alert("Make sure main.py is running!"); }
-        setLoading(false);
+          const resultEntry = {
+            src: data.image,
+            count: data.count,
+            time: new Date().toLocaleTimeString()
+          };
+
+          setCurrentImg(data.image);
+          setCount(data.count);
+          setHistory(prev => [resultEntry, ...prev]); // Saves to history list
+          setView("upload");
+        } catch (err) { alert("Check if main.py is running!"); setView("idle"); }
       };
 
       return (
-        <div className="container">
+        <div className="app-grid">
           <div className="sidebar">
-            <h2 style={{ color: '#bc13fe' }}>RISE SYSTEM</h2>
-            <input type="file" id="u" hidden onChange={uploadAndDetect} />
-            <button className="btn" onClick={() => document.getElementById('u').click()}>
-              {loading ? "AI PROCESSING..." : "UPLOAD NEW IMAGE"}
-            </button>
-            <p style={{ fontSize: '12px', marginTop: '20px', color: '#666' }}>Your AI engine (main.py) must be active.</p>
+            <h2 style={{ color: '#bc13fe', margin: '0' }}>RISE_v8_ULTRA</h2>
+            <div style={{ background: '#1a1a1a', padding: '15px', borderRadius: '8px', border: '1px solid #333' }}>
+              <small style={{ color: '#666' }}>DETECTION COUNT</small>
+              <div style={{ fontSize: '28px', color: '#00f2ff' }}>{count}</div>
+            </div>
+            <button className="btn btn-live" onClick={() => setView("live")}>🔴 LIVE CAMERA</button>
+            <input type="file" id="up" hidden onChange={handleUpload} />
+            <button className="btn btn-upload" onClick={() => document.getElementById('up').click()}>📁 UPLOAD IMAGE</button>
           </div>
 
-          <div className="main">
-            {currentImg ? <img src={currentImg} className="img-box" /> : "Awaiting Data..."}
+          <div className="display-area">
+            {view === "live" && <img src="http://localhost:8000/video_feed" className="screen" />}
+            {view === "upload" && <img src={currentImg} className="screen" />}
+            {view === "processing" && <div style={{ color: '#bc13fe' }}>⚡ ANALYZING...</div>}
+            {view === "idle" && <div style={{ color: '#444' }}>SELECT MODE</div>}
           </div>
 
-          <div className="history-bar">
-            <h4 style={{ margin: '0 0 15px 0', fontSize: '14px' }}>PREVIOUS ANALYSES</h4>
+          <div className="history-panel">
+            <h4 style={{ fontSize: '12px', color: '#666', marginBottom: '15px' }}>PREVIOUS ANALYSES</h4>
             {history.map((item, i) => (
-              <div key={i} style={{ marginBottom: '15px' }}>
-                <img src={item.src} className="thumb" onClick={() => setCurrentImg(item.src)} />
-                <small style={{ display: 'block', textAlign: 'center', color: '#00f2ff' }}>
+              <div key={i}>
+                <img src={item.src} className="thumb" onClick={() => { setCurrentImg(item.src); setView("upload"); }} />
+                <div style={{ fontSize: '10px', color: '#bc13fe', textAlign: 'center', marginBottom: '10px' }}>
                   {item.count} Objects | {item.time}
-                </small>
+                </div>
               </div>
             ))}
           </div>
