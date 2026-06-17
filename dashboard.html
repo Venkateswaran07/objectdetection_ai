@@ -2,165 +2,944 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RISE Unified AI Hub</title>
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <style>
-    body {
-      margin: 0;
-      background: #050505;
-      color: white;
-      font-family: sans-serif;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RISE v8 Ultra Hub</title>
 
-    .app-grid {
-      display: grid;
-      grid-template-columns: 320px 1fr 250px;
-      height: 100vh;
-    }
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
 
-    .sidebar {
-      background: #111;
-      padding: 25px;
-      border-right: 1px solid #bc13fe;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
 
-    .display-area {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(#1a1a1a, #050505);
-      padding: 20px;
-    }
 
-    .history-panel {
-      background: #0a0a0a;
-      padding: 15px;
-      border-left: 1px solid #333;
-      overflow-y: auto;
-    }
+    <!-- Phosphor Icons for premium iconology -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
-    .screen {
-      border: 2px solid #00f2ff;
-      max-width: 95%;
-      max-height: 75vh;
-      border-radius: 10px;
-      box-shadow: 0 0 30px rgba(0, 242, 255, 0.1);
-    }
+    <style>
+        :root {
+            --bg-dark: #030305;
+            --bg-panel: rgba(18, 12, 28, 0.65);
+            --primary: #bc13fe;
+            --primary-glow: rgba(188, 19, 254, 0.4);
+            --secondary: #00f2ff;
+            --secondary-glow: rgba(0, 242, 255, 0.3);
+            --text-main: #ffffff;
+            --text-muted: #8b8b9e;
+            --border-color: rgba(188, 19, 254, 0.15);
+        }
 
-    .thumb {
-      width: 100%;
-      border-radius: 5px;
-      margin-bottom: 12px;
-      cursor: pointer;
-      border: 2px solid transparent;
-      transition: 0.2s;
-    }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-    .thumb:hover {
-      border-color: #bc13fe;
-      transform: scale(1.03);
-    }
+        body {
+            background-color: var(--bg-dark);
+            background-image:
+                radial-gradient(circle at 15% 50%, rgba(188, 19, 254, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(0, 242, 255, 0.05), transparent 25%);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+        }
 
-    .btn {
-      padding: 15px;
-      border-radius: 8px;
-      border: none;
-      font-weight: bold;
-      cursor: pointer;
-      text-transform: uppercase;
-    }
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            height: 100vh;
+            position: relative;
+        }
 
-    .btn-live {
-      background: #ff0055;
-      color: white;
-    }
+        /* Glassmorphism Sidebar */
+        .sidebar {
+            background: var(--bg-panel);
+            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(16px);
+            border-right: 1px solid var(--border-color);
+            padding: 30px 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 5px 0 30px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
 
-    .btn-upload {
-      background: #bc13fe;
-      color: white;
-    }
-  </style>
+        .brand-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .brand-icon {
+            font-size: 32px;
+            color: var(--primary);
+            filter: drop-shadow(0 0 8px var(--primary-glow));
+        }
+
+        .brand-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #fff, var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, var(--border-color), transparent);
+            margin: 10px 0;
+        }
+
+        /* Premium Buttons */
+        .premium-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .premium-btn i {
+            font-size: 20px;
+            color: var(--primary);
+            transition: 0.3s;
+        }
+
+        .premium-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            transition: 0.5s;
+        }
+
+        .premium-btn:hover {
+            background: rgba(188, 19, 254, 0.1);
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+            transform: translateY(-2px);
+        }
+
+        .premium-btn:hover::before {
+            left: 100%;
+        }
+
+        .premium-btn:hover i {
+            color: #fff;
+            filter: drop-shadow(0 0 5px #fff);
+        }
+
+        .premium-btn.active {
+            background: linear-gradient(135deg, var(--primary), #600288);
+            border-color: transparent;
+            box-shadow: 0 5px 20px var(--primary-glow);
+        }
+
+        .premium-btn.active i {
+            color: #fff;
+        }
+
+        /* Main View Container with Grid background */
+        .main-workspace {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        }
+
+        /* Screen Glow Showcase */
+        .screen-container {
+            position: relative;
+            padding: 4px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(188, 19, 254, 0.5), rgba(0, 242, 255, 0.5));
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 40px var(--primary-glow);
+            transition: all 0.4s ease;
+        }
+
+        .screen {
+            display: block;
+            border-radius: 12px;
+            max-width: 85vw;
+            max-height: 80vh;
+            background-color: #000;
+            object-fit: contain;
+        }
+
+        /* Status & Cyber Loaders */
+        .status-badge {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            background: rgba(0, 242, 255, 0.1);
+            border: 1px solid var(--secondary);
+            color: var(--secondary);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 15px var(--secondary-glow);
+            -webkit-backdrop-filter: blur(5px);
+            backdrop-filter: blur(5px);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--secondary);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--secondary);
+            animation: pulse-animation 1.5s infinite;
+        }
+
+        @keyframes pulse-animation {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(0, 242, 255, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 10px rgb(255, 242, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgb(0, 255, 110);
+            }
+        }
+
+        .loader-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .cyber-loader {
+            width: 60px;
+            height: 60px;
+            border: 3px solid transparent;
+            border-top-color: var(--primary);
+            border-bottom-color: var(--secondary);
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
+            position: relative;
+        }
+
+        .cyber-loader:before {
+            content: "";
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 3px solid transparent;
+            border-left-color: var(--secondary);
+            border-right-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite reverse;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loader-text {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--primary);
+            letter-spacing: 3px;
+            font-size: 1rem;
+            text-shadow: 0 0 10px var(--primary-glow);
+            animation: blink 1.5s linear infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .idle-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        .idle-state i {
+            font-size: 45px;
+        }
+
+        /* Camera Control Button Styles */
+        .control-btn {
+            background: rgb(225, 6, 6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .control-btn.start-active {
+            border-color: var(--secondary) !important;
+            box-shadow: 0 0 15px var(--secondary-glow) !important;
+            background: rgba(0, 242, 255, 0.1) !important;
+        }
+
+        .control-btn.stop-active {
+            border-color: var(--primary) !important;
+            box-shadow: 0 0 15px var(--primary-glow) !important;
+            background: rgba(188, 19, 254, 0.1) !important;
+        }
+    </style>
 </head>
 
 <body>
-  <div id="root"></div>
-  <script type="text/babel">
-    const { useState } = React;
-    function App() {
-      const [view, setView] = useState("idle");
-      const [currentImg, setCurrentImg] = useState(null);
-      const [history, setHistory] = useState([]);
-      const [count, setCount] = useState(0);
-
-      const handleUpload = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        setView("processing");
-
-        const fd = new FormData();
-        fd.append("file", file);
-
-        try {
-          const res = await fetch("http://localhost:8000/detect", { method: "POST", body: fd });
-          const data = await res.json();
-
-          const resultEntry = {
-            src: data.image,
-            count: data.count,
-            time: new Date().toLocaleTimeString()
-          };
-
-          setCurrentImg(data.image);
-          setCount(data.count);
-          setHistory(prev => [resultEntry, ...prev]); // Saves to history list
-          setView("upload");
-        } catch (err) { alert("Check if main.py is running!"); setView("idle"); }
-      };
-
-      return (
-        <div className="app-grid">
-          <div className="sidebar">
-            <h2 style={{ color: '#bc13fe', margin: '0' }}>RISE_v8_ULTRA</h2>
-            <div style={{ background: '#1a1a1a', padding: '15px', borderRadius: '8px', border: '1px solid #333' }}>
-              <small style={{ color: '#666' }}>DETECTION COUNT</small>
-              <div style={{ fontSize: '28px', color: '#00f2ff' }}>{count}</div>
+    <div class="grid-layout">
+        <!-- Sidebar Area -->
+        <div class="sidebar">
+            <div class="brand-header">
+                <i class="ph-fill ph-hexagon brand-icon"></i>
+                <span class="brand-title">RISE ULTRA</span>
             </div>
-            <button className="btn btn-live" onClick={() => setView("live")}>🔴 LIVE CAMERA</button>
-            <input type="file" id="up" hidden onChange={handleUpload} />
-            <button className="btn btn-upload" onClick={() => document.getElementById('up').click()}>📁 UPLOAD IMAGE</button>
-          </div>
 
-          <div className="display-area">
-            {view === "live" && <img src="http://localhost:8000/video_feed" className="screen" />}
-            {view === "upload" && <img src={currentImg} className="screen" />}
-            {view === "processing" && <div style={{ color: '#bc13fe' }}>⚡ ANALYZING...</div>}
-            {view === "idle" && <div style={{ color: '#444' }}>SELECT MODE</div>}
-          </div>
+            <div class="divider"></div>
 
-          <div className="history-panel">
-            <h4 style={{ fontSize: '12px', color: '#666', marginBottom: '15px' }}>PREVIOUS ANALYSES</h4>
-            {history.map((item, i) => (
-              <div key={i}>
-                <img src={item.src} className="thumb" onClick={() => { setCurrentImg(item.src); setView("upload"); }} />
-                <div style={{ fontSize: '10px', color: '#bc13fe', textAlign: 'center', marginBottom: '10px' }}>
-                  {item.count} Objects | {item.time}
-                </div>
-              </div>
-            ))}
-          </div>
+
+
+            <button id="btnModeCamera" class="premium-btn" onclick="enterCameraMode()">
+                <i class="ph ph-webcam"></i>
+                Live Camera (DroidCam)
+            </button>
+
+
+
+
+
+            <div style="flex-grow: 1;"></div>
+
+            <div
+                style="font-size: 11px; color: #666; text-align: center; font-family: 'JetBrains Mono', letter-spacing: 1px;">
+                SYS_VER: 8.0.4<br />
+                CORE: SECURE
+            </div>
         </div>
-      );
-    }
-    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
-  </script>
+
+        <!-- Main Content Area -->
+        <div class="main-workspace">
+
+            <div class="status-badge">
+                <div class="pulse-dot"></div>
+                <span id="statusText">STANDBY</span>
+            </div>
+
+            <!-- Loading View -->
+            <div id="view-loading" class="loader-wrapper" style="display: none;">
+                <div class="cyber-loader"></div>
+                <div class="loader-text">AI INFERENCE RUNNING...</div>
+            </div>
+
+            <!-- Live View -->
+            <div id="view-live" class="screen-container" style="display: none;">
+                <img id="liveFeedImg" class="screen" alt="Live Feed" />
+            </div>
+
+            <!-- Camera (DroidCam) View -->
+            <div id="view-camera"
+                style="display: none; flex-direction: column; align-items: center; gap: 20px; width: 100%;">
+                <!-- Controls Row -->
+                <div
+                    style="display: flex; gap: 15px; align-items: center; background: var(--bg-panel); padding: 12px 24px; border-radius: 12px; border: 1px solid var(--border-color); backdrop-filter: blur(16px); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);">
+                    <label
+                        style="font-family: 'JetBrains Mono', fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 'bold';">CAMERA:</label>
+                    <select id="cameraSelect" onchange="onCameraSelectChange(this.value)"
+                        style="background: #0c0818; border: 1px solid var(--border-color); color: #fff; padding: 8px 16px; border-radius: 8px; font-family: 'Inter'; outline: none; cursor: pointer; font-size: 0.9rem;">
+                        <!-- Camera options will be injected dynamically -->
+                    </select>
+
+                    <button id="btnStartCamera" onclick="startCamera()" class="control-btn start-active">
+                        <i class="ph ph-play-fill" style="color: var(--secondary);"></i>
+                        Start Camera
+                    </button>
+
+                    <button id="btnStopCamera" onclick="stopCamera()" class="control-btn" disabled>
+                        <i class="ph ph-stop-fill" style="color: #666;"></i>
+                        Stop Camera
+                    </button>
+                </div>
+
+                <!-- Video Feed Screen -->
+                <div id="cameraFeedContainer" class="screen-container" style="display: none;">
+                    <img id="cameraFeedImg" class="screen" alt="Live Camera Feed" />
+                </div>
+
+                <div id="cameraIdleState" class="idle-state" style="margin-top: 40px; display: flex;">
+                    <i class="ph ph-video-camera-slash"
+                        style="font-size: 64px; color: var(--text-muted); opacity: 0.5;"></i>
+                    <span
+                        style="font-family: 'JetBrains Mono', letter-spacing: 2px; font-size: 14px; color: var(--text-muted);">CAMERA
+                        LINK OFFLINE. INITIATE SOURCE.</span>
+                </div>
+            </div>
+
+            <!-- Image View -->
+            <div id="view-img" class="screen-container" style="display: none;">
+                <img id="scannedImg" class="screen" alt="Scanned Image" />
+            </div>
+
+            <!-- Video View -->
+            <div id="view-vid" class="screen-container" style="display: none;">
+                <video id="scannedVid" class="screen" controls autoplay></video>
+            </div>
+
+            <!-- Biometric Register View -->
+            <div id="view-register"
+                style="display: none; flex-direction: column; align-items: center; gap: 20px; width: 100%; overflow-y: auto; max-height: 90vh; padding: 20px;">
+                <div style="display: flex; gap: 20px; width: 100%; max-width: 1100px; justify-content: center;">
+
+                    <!-- Left: Camera Preview -->
+                    <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                        <!-- Camera Selector & Control for registration -->
+                        <div
+                            style="display: flex; gap: 15px; align-items: center; background: var(--bg-panel); padding: 12px 24px; border-radius: 12px; border: 1px solid var(--border-color); backdrop-filter: blur(16px); width: 100%;">
+                            <label
+                                style="font-family: 'JetBrains Mono', font-size: 0.85rem; color: var(--text-muted); font-weight: bold;">CAM:</label>
+                            <select id="registerCameraSelect"
+                                style="background: #0c0818; border: 1px solid var(--border-color); color: #fff; padding: 6px 12px; border-radius: 8px; font-family: 'Inter'; outline: none; cursor: pointer; font-size: 0.85rem; flex-grow: 1;">
+                                <!-- Will be populated -->
+                            </select>
+                            <button id="btnStartRegisterCam" onclick="startRegisterCam()"
+                                class="control-btn start-active" style="padding: 6px 12px; font-size: 0.8rem;">
+                                <i class="ph ph-play-fill" style="color: var(--secondary);"></i> Start
+                            </button>
+                            <button id="btnStopRegisterCam" onclick="stopRegisterCam()" class="control-btn" disabled
+                                style="padding: 6px 12px; font-size: 0.8rem;">
+                                <i class="ph ph-stop-fill" style="color: #666;"></i> Stop
+                            </button>
+                        </div>
+
+                        <!-- Video Feed Screen -->
+                        <div id="registerFeedContainer" class="screen-container" style="display: none; width: 100%;">
+                            <img id="registerFeedImg" class="screen" alt="Register Camera Feed"
+                                style="width: 100%; max-height: 50vh;" />
+                        </div>
+
+                        <div id="registerIdleState" class="idle-state" style="margin-top: 40px; display: flex;">
+                            <i class="ph ph-webcam"
+                                style="font-size: 64px; color: var(--text-muted); opacity: 0.5;"></i>
+                            <span
+                                style="font-family: 'JetBrains Mono', letter-spacing: 2px; font-size: 13px; color: var(--text-muted);">BIOMETRIC
+                                SENSOR OFFLINE. START CAMERA.</span>
+                        </div>
+                    </div>
+
+                    <!-- Right: Registration Controls & Status -->
+                    <div
+                        style="width: 420px; background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 16px; padding: 25px; display: flex; flex-direction: column; gap: 20px; backdrop-filter: blur(16px);">
+                        <div
+                            style="font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; color: var(--primary); font-weight: bold; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                            <i class="ph ph-fingerprint"
+                                style="vertical-align: middle; margin-right: 8px;"></i>BIOMETRIC ENROLLMENT
+                        </div>
+
+                        <!-- User Name Input -->
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <label
+                                style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-muted);">ENROLL
+                                USERNAME:</label>
+                            <input type="text" id="registerNameInput" value="Admin" placeholder="e.g. Admin"
+                                style="background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 8px; color: #fff; padding: 10px 14px; font-family: 'Inter'; font-size: 0.95rem; outline: none; transition: 0.3s;"
+                                onfocus="this.style.borderColor='var(--primary)'"
+                                onblur="this.style.borderColor='var(--border-color)'" />
+                        </div>
+
+                        <!-- 4 Angles Grid -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <!-- Left Angle Card -->
+                            <div class="angle-card"
+                                style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                <div
+                                    style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-muted);">
+                                    LEFT ANGLE</div>
+                                <div id="status-left" style="font-size: 11px; color: #ff5e5e; font-weight: bold;"><i
+                                        class="ph ph-x-circle"></i> Missing</div>
+                                <button class="control-btn" onclick="captureAngle('left')"
+                                    style="width: 100%; justify-content: center; font-size: 11px; padding: 8px 0; border-color: var(--primary);">Capture</button>
+                            </div>
+
+                            <!-- Right Angle Card -->
+                            <div class="angle-card"
+                                style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                <div
+                                    style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-muted);">
+                                    RIGHT ANGLE</div>
+                                <div id="status-right" style="font-size: 11px; color: #ff5e5e; font-weight: bold;"><i
+                                        class="ph ph-x-circle"></i> Missing</div>
+                                <button class="control-btn" onclick="captureAngle('right')"
+                                    style="width: 100%; justify-content: center; font-size: 11px; padding: 8px 0; border-color: var(--primary);">Capture</button>
+                            </div>
+
+                            <!-- Up Angle Card -->
+                            <div class="angle-card"
+                                style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                <div
+                                    style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-muted);">
+                                    LOOK UP</div>
+                                <div id="status-up" style="font-size: 11px; color: #ff5e5e; font-weight: bold;"><i
+                                        class="ph ph-x-circle"></i> Missing</div>
+                                <button class="control-btn" onclick="captureAngle('up')"
+                                    style="width: 100%; justify-content: center; font-size: 11px; padding: 8px 0; border-color: var(--primary);">Capture</button>
+                            </div>
+
+                            <!-- Down Angle Card -->
+                            <div class="angle-card"
+                                style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                <div
+                                    style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-muted);">
+                                    LOOK DOWN</div>
+                                <div id="status-down" style="font-size: 11px; color: #ff5e5e; font-weight: bold;"><i
+                                        class="ph ph-x-circle"></i> Missing</div>
+                                <button class="control-btn" onclick="captureAngle('down')"
+                                    style="width: 100%; justify-content: center; font-size: 11px; padding: 8px 0; border-color: var(--primary);">Capture</button>
+                            </div>
+                        </div>
+
+                        <!-- Biometric DB Status -->
+                        <div
+                            style="border-top: 1px solid var(--border-color); padding-top: 15px; display: flex; flex-direction: column; gap: 10px;">
+                            <div
+                                style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-muted);">
+                                ENROLLED TARGETS:</div>
+                            <div id="enrolledUsersList"
+                                style="max-height: 100px; overflow-y: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; display: flex; flex-direction: column; gap: 6px;">
+                                <!-- Will be loaded dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Global database actions -->
+                        <button onclick="clearAllBiometrics()" class="control-btn"
+                            style="border-color: #ff5e5e; color: #ff5e5e; width: 100%; justify-content: center; font-size: 0.8rem; padding: 10px;">
+                            <i class="ph ph-trash"></i> Wipe Biometric Database
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Idle View -->
+            <div id="view-idle" class="idle-state" style="display: flex;">
+                <i class="ph-fill ph-cpu"></i>
+                <span style="font-family: 'JetBrains Mono', letter-spacing: 2px; font-size: 14px;">AWAITING PROTOCOL
+                    INITIATION</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS Logic -->
+    <script>
+        let currentMode = "idle";
+        let isStreaming = false;
+        let camerasList = [];
+
+        function setStatusText(text) {
+            document.getElementById("statusText").textContent = text;
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+
+            // Update status badge
+            if (mode === "loading") {
+                setStatusText("SYNTHESIZING");
+            } else if (mode === "idle" || (mode === "camera" && !isStreaming)) {
+                setStatusText("STANDBY");
+            } else {
+                setStatusText("ACTIVE LINK");
+            }
+
+            // Hide all views, show active one
+            const views = ["idle", "loading", "live", "camera", "img", "vid", "register"];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) {
+                    el.style.display = (v === mode) ? "flex" : "none";
+                }
+            });
+
+            // Update active buttons in sidebar
+            const btns = {
+                live: document.getElementById("btnModeLive"),
+                camera: document.getElementById("btnModeCamera"),
+                register: document.getElementById("btnModeRegister"),
+                img: document.getElementById("btnModeImg"),
+                vid: document.getElementById("btnModeVid")
+            };
+
+            Object.values(btns).forEach(btn => {
+                if (btn) btn.classList.remove("active");
+            });
+
+            if (btns[mode]) {
+                btns[mode].classList.add("active");
+            } else if (mode === "img") {
+                btns.img.classList.add("active");
+            } else if (mode === "vid") {
+                btns.vid.classList.add("active");
+            }
+
+            // Live Mode Entry/Exit
+            const liveFeedImg = document.getElementById("liveFeedImg");
+            if (mode === "live") {
+                liveFeedImg.src = "http://localhost:8000/video_feed";
+            } else {
+                liveFeedImg.src = "";
+            }
+
+            // Camera Mode Exit clean up
+            if (mode !== "camera" && mode !== "register" && isStreaming) {
+                stopCamera();
+                stopRegisterCam();
+            }
+        }
+
+        async function enterCameraMode() {
+            setMode("camera");
+            isStreaming = false;
+            updateCameraState();
+            await fetchCameras();
+        }
+
+        async function fetchCameras() {
+            try {
+                const res = await fetch("http://localhost:8000/detect_cameras");
+                const data = await res.json();
+                camerasList = data;
+            } catch (err) {
+                console.error("Error fetching cameras:", err);
+                camerasList = [
+                    { id: 0, name: "Laptop Camera" },
+                    { id: 1, name: "DroidCam Camera" }
+                ];
+            }
+            updateCameraDropdown();
+        }
+
+        function updateCameraDropdown() {
+            const select = document.getElementById("cameraSelect");
+            select.innerHTML = "";
+            camerasList.forEach(cam => {
+                const opt = document.createElement("option");
+                opt.value = cam.id;
+                opt.textContent = cam.name;
+                select.appendChild(opt);
+            });
+        }
+
+        function onCameraSelectChange(val) {
+            if (isStreaming) {
+                // Restart with new source
+                startCamera();
+            }
+        }
+
+        function startCamera() {
+            isStreaming = true;
+            updateCameraState();
+        }
+
+        function stopCamera() {
+            isStreaming = false;
+            updateCameraState();
+        }
+
+        function updateCameraState() {
+            const startBtn = document.getElementById("btnStartCamera");
+            const stopBtn = document.getElementById("btnStopCamera");
+            const cameraFeedContainer = document.getElementById("cameraFeedContainer");
+            const cameraIdleState = document.getElementById("cameraIdleState");
+            const cameraFeedImg = document.getElementById("cameraFeedImg");
+
+            if (isStreaming) {
+                startBtn.disabled = true;
+                startBtn.classList.remove("start-active");
+                startBtn.querySelector("i").style.color = "#666";
+
+                stopBtn.disabled = false;
+                stopBtn.classList.add("stop-active");
+                stopBtn.querySelector("i").style.color = "var(--primary)";
+
+                const selectedCamera = document.getElementById("cameraSelect").value || "0";
+                cameraFeedImg.src = `http://localhost:8000/camera_feed?camera_idx=${selectedCamera}`;
+                cameraFeedContainer.style.display = "block";
+                cameraIdleState.style.display = "none";
+                setStatusText("ACTIVE LINK");
+            } else {
+                startBtn.disabled = false;
+                startBtn.classList.add("start-active");
+                startBtn.querySelector("i").style.color = "var(--secondary)";
+
+                stopBtn.disabled = true;
+                stopBtn.classList.remove("stop-active");
+                stopBtn.querySelector("i").style.color = "#666";
+
+                cameraFeedImg.src = "";
+                cameraFeedContainer.style.display = "none";
+                cameraIdleState.style.display = "flex";
+                setStatusText("STANDBY");
+            }
+        }
+
+        async function handleFileChange(type, file) {
+            if (!file) return;
+            setMode("loading");
+            const fd = new FormData();
+            fd.append("file", file);
+            const endpoint = type === "img" ? "detect" : "analyze_video";
+
+            try {
+                const res = await fetch(`http://localhost:8000/${endpoint}`, { method: "POST", body: fd });
+                if (type === "img") {
+                    const data = await res.json();
+                    document.getElementById("scannedImg").src = data.image;
+                    setMode("img");
+                } else {
+                    const blob = await res.blob();
+                    const videoUrl = URL.createObjectURL(blob);
+                    const videoEl = document.getElementById("scannedVid");
+                    videoEl.src = videoUrl;
+                    setMode("vid");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Connection Error! Is the backend server running?");
+                setMode("idle");
+            }
+        }
+
+        /* Biometric Register Actions */
+        async function enterRegisterMode() {
+            setMode("register");
+            isStreaming = false;
+            updateRegisterCamState();
+            await fetchRegisterCameras();
+            await loadEnrolledUsers();
+        }
+
+        async function fetchRegisterCameras() {
+            try {
+                const res = await fetch("http://localhost:8000/detect_cameras");
+                const data = await res.json();
+                const select = document.getElementById("registerCameraSelect");
+                select.innerHTML = "";
+                data.forEach(cam => {
+                    const opt = document.createElement("option");
+                    opt.value = cam.id;
+                    opt.textContent = cam.name;
+                    select.appendChild(opt);
+                });
+            } catch (err) {
+                console.error("Error fetching register cameras:", err);
+            }
+        }
+
+        function startRegisterCam() {
+            isStreaming = true;
+            updateRegisterCamState();
+        }
+
+        function stopRegisterCam() {
+            isStreaming = false;
+            updateRegisterCamState();
+        }
+
+        function updateRegisterCamState() {
+            const startBtn = document.getElementById("btnStartRegisterCam");
+            const stopBtn = document.getElementById("btnStopRegisterCam");
+            const feedContainer = document.getElementById("registerFeedContainer");
+            const idleState = document.getElementById("registerIdleState");
+            const feedImg = document.getElementById("registerFeedImg");
+
+            if (isStreaming) {
+                startBtn.disabled = true;
+                startBtn.classList.remove("start-active");
+                startBtn.querySelector("i").style.color = "#666";
+
+                stopBtn.disabled = false;
+                stopBtn.classList.add("stop-active");
+                stopBtn.querySelector("i").style.color = "var(--primary)";
+
+                const selectedCamera = document.getElementById("registerCameraSelect").value || "0";
+                feedImg.src = `http://localhost:8000/camera_feed?camera_idx=${selectedCamera}`;
+                feedContainer.style.display = "block";
+                idleState.style.display = "none";
+                setStatusText("ACTIVE LINK");
+            } else {
+                startBtn.disabled = false;
+                startBtn.classList.add("start-active");
+                startBtn.querySelector("i").style.color = "var(--secondary)";
+
+                stopBtn.disabled = true;
+                stopBtn.classList.remove("stop-active");
+                stopBtn.querySelector("i").style.color = "#666";
+
+                feedImg.src = "";
+                feedContainer.style.display = "none";
+                idleState.style.display = "flex";
+                setStatusText("STANDBY");
+            }
+        }
+
+        async function captureAngle(angle) {
+            if (!isStreaming) {
+                alert("Please start the camera feed first to capture biometrics.");
+                return;
+            }
+            const name = document.getElementById("registerNameInput").value.trim();
+            if (!name) {
+                alert("Please enter a username to enroll.");
+                return;
+            }
+
+            const statusEl = document.getElementById(`status-${angle}`);
+            statusEl.innerHTML = `<span style="color: #ffaa00;"><i class="ph ph-spinner-gap spin"></i> Scanning...</span>`;
+
+            try {
+                const res = await fetch(`http://localhost:8000/register_frame?name=${encodeURIComponent(name)}&angle=${angle}`, {
+                    method: "POST"
+                });
+                const data = await res.json();
+
+                if (data.status === "success") {
+                    statusEl.innerHTML = `<span style="color: #00f2ff;"><i class="ph ph-check-circle"></i> Enrolled</span>`;
+                    await loadEnrolledUsers();
+                } else {
+                    statusEl.innerHTML = `<span style="color: #ff5e5e;"><i class="ph ph-x-circle"></i> Failed</span>`;
+                    alert("Error: " + data.message);
+                }
+            } catch (err) {
+                statusEl.innerHTML = `<span style="color: #ff5e5e;"><i class="ph ph-x-circle"></i> Error</span>`;
+                alert("Connection Error. Is the backend server running?");
+            }
+        }
+
+        async function loadEnrolledUsers() {
+            try {
+                const res = await fetch("http://localhost:8000/list_users");
+                const data = await res.json();
+                const container = document.getElementById("enrolledUsersList");
+                container.innerHTML = "";
+
+                if (!data.users || data.users.length === 0) {
+                    container.innerHTML = `<div style="color: var(--text-muted); font-style: italic;">No users registered yet.</div>`;
+                    return;
+                }
+
+                data.users.forEach(user => {
+                    const item = document.createElement("div");
+                    item.style.padding = "6px 10px";
+                    item.style.background = "rgba(255, 255, 255, 0.02)";
+                    item.style.border = "1px solid rgba(255, 255, 255, 0.05)";
+                    item.style.borderRadius = "6px";
+                    item.style.display = "flex";
+                    item.style.justifyContent = "space-between";
+                    item.style.alignItems = "center";
+
+                    const info = document.createElement("span");
+                    info.innerHTML = `<i class="ph ph-user" style="color: var(--secondary);"></i> ${user.name} <span style="font-size: 10px; color: var(--text-muted);">(${user.angles.join(', ')})</span>`;
+
+                    item.appendChild(info);
+                    container.appendChild(item);
+                });
+            } catch (err) {
+                console.error("Error loading enrolled users:", err);
+            }
+        }
+
+        async function clearAllBiometrics() {
+            if (!confirm("Are you sure you want to WIPE the biometric database? This cannot be undone.")) {
+                return;
+            }
+            try {
+                const res = await fetch("http://localhost:8000/clear_biometrics", { method: "POST" });
+                const data = await res.json();
+                alert(data.message);
+
+                // Reset UI angle status
+                const angles = ["left", "right", "up", "down"];
+                angles.forEach(angle => {
+                    document.getElementById(`status-${angle}`).innerHTML = `<i class="ph ph-x-circle"></i> Missing`;
+                });
+
+                await loadEnrolledUsers();
+            } catch (err) {
+                alert("Failed to clear biometrics database.");
+            }
+        }
+    </script>
 </body>
 
 </html>
